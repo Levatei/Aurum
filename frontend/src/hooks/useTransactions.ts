@@ -34,10 +34,11 @@ function useInvalidateAfterTransactionChange() {
   };
 }
 
-export function useTransactions(filters: TransactionFilters) {
+export function useTransactions(filters: TransactionFilters, enabled = true) {
   return useQuery({
     queryKey: ["transactions", filters],
     queryFn: () => fetchTransactions(filters),
+    enabled,
   });
 }
 

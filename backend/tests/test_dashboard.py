@@ -182,3 +182,28 @@ async def test_a_single_category_slice_has_no_children_breakdown(client: AsyncCl
     breakdown = {row["name"]: row for row in resp.json()["spending_by_category"]}
 
     assert breakdown["Groceries"]["children"] == []
+
+
+async def test_income_by_category_mirrors_spending_breakdown(client: AsyncClient, account_id, categories):
+    """The income donut uses the same rollup as spending: top-level income
+    categories, percentages against total income, and subcategory income
+    folded into its parent."""
+    salary = categories["Salary"]["id"]
+    freelance = categories["Freelance"]["id"]
+    await client.post(
+        "/transactions", json=_txn(account_id, type="income", amount="3000.00", category_id=salary, date="2026-08-01")
+    )
+    await client.post(
+        "/transactions", json=_txn(account_id, type="income", amount="1000.00", category_id=freelance, date="2026-08-02")
+    )
+    await client.post(
+        "/transactions", json=_txn(account_id, type="expense", amount="500.00", category_id=categories["Groceries"]["id"], date="2026-08-03")
+    )
+
+    resp = await client.get("/dashboard/summary", params={"year": 2026, "month": 8})
+    income = {row["name"]: row for row in resp.json()["income_by_category"]}
+    assert set(income) == {"Salary", "Freelance"}
+    assert money(income["Salary"]["amount"]) == Decimal("3000.00")
+    assert income["Salary"]["percent"] == 75.0
+    assert money(income["Freelance"]["amount"]) == Decimal("1000.00")
+    assert income["Freelance"]["percent"] == 25.0

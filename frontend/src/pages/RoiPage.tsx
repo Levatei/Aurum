@@ -1,37 +1,42 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { RoiCalculatorCard } from "@/components/roi/RoiCalculatorCard";
 import { RoiProjectionCard } from "@/components/roi/RoiProjectionCard";
+import { parseRoiDeposits, totalRoiPrincipal, weightedAverageRate, type RoiDepositRow } from "@/lib/roi";
 
 export function RoiPage() {
-  const [investment, setInvestment] = useState("");
-  const [monthlyIncome, setMonthlyIncome] = useState("");
+  const nextId = useRef(2);
+  const [deposits, setDeposits] = useState<RoiDepositRow[]>([{ id: 1, amount: "", rate: "" }]);
 
-  const investmentAmount = Number(investment);
-  const monthlyAmount = Number(monthlyIncome);
-  const hasInputs = investment !== "" && monthlyIncome !== "" && investmentAmount > 0;
+  function updateDeposit(id: number, field: "amount" | "rate", value: string) {
+    setDeposits((rows) => rows.map((row) => (row.id === id ? { ...row, [field]: value } : row)));
+  }
 
-  const annualIncome = monthlyAmount * 12;
-  const annualRoiPercent = hasInputs ? (annualIncome / investmentAmount) * 100 : null;
-  const paybackYears = annualRoiPercent !== null && annualIncome > 0 ? investmentAmount / annualIncome : null;
+  function addDeposit() {
+    const id = nextId.current++;
+    setDeposits((rows) => [...rows, { id, amount: "", rate: "" }]);
+  }
+
+  function removeDeposit(id: number) {
+    setDeposits((rows) => (rows.length > 1 ? rows.filter((row) => row.id !== id) : rows));
+  }
+
+  const parsed = parseRoiDeposits(deposits);
+  const hasInputs = parsed.length > 0;
+  const totalAmount = totalRoiPrincipal(parsed);
+  const averageRate = weightedAverageRate(parsed);
 
   return (
     <div className="space-y-5">
       <RoiCalculatorCard
-        investment={investment}
-        onInvestmentChange={setInvestment}
-        monthlyIncome={monthlyIncome}
-        onMonthlyIncomeChange={setMonthlyIncome}
-        annualRoiPercent={annualRoiPercent}
-        paybackYears={paybackYears}
+        deposits={deposits}
+        onDepositChange={updateDeposit}
+        onAddDeposit={addDeposit}
+        onRemoveDeposit={removeDeposit}
+        totalAmount={totalAmount}
+        weightedRate={averageRate}
       />
 
-      {annualRoiPercent !== null && (
-        <RoiProjectionCard
-          investmentAmount={investmentAmount}
-          annualIncome={annualIncome}
-          annualRoiPercent={annualRoiPercent}
-        />
-      )}
+      {hasInputs && <RoiProjectionCard deposits={parsed} />}
     </div>
   );
 }
