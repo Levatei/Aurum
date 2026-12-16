@@ -75,8 +75,10 @@ const ru = {
   "dashboard.categoryTransactionsTitle": "Транзакции: {{category}}",
   "dashboard.noCategoryTransactions": "По этой категории за месяц транзакций нет.",
   "dashboard.recentTransactionsTitle": "Последние транзакции",
+  "dashboard.recentIncomeTitle": "Последние доходы",
   "dashboard.allTransactionsLink": "Все транзакции",
   "dashboard.noTransactionsYet": "Транзакций пока нет.",
+  "dashboard.noIncomeYet": "Доходов пока нет.",
 
   "netWorth.periodSuffix": "за период",
   "netWorth.noChartData": "Пока нет данных для графика.",
@@ -618,8 +620,10 @@ const en: Record<keyof typeof ru, string> = {
   "dashboard.categoryTransactionsTitle": "Transactions: {{category}}",
   "dashboard.noCategoryTransactions": "No transactions in this category for this month.",
   "dashboard.recentTransactionsTitle": "Recent transactions",
+  "dashboard.recentIncomeTitle": "Recent income",
   "dashboard.allTransactionsLink": "All transactions",
   "dashboard.noTransactionsYet": "No transactions yet.",
+  "dashboard.noIncomeYet": "No income yet.",
 
   "netWorth.periodSuffix": "over period",
   "netWorth.noChartData": "No data for the chart yet.",

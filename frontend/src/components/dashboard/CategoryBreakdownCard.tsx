@@ -84,7 +84,7 @@ export function CategoryBreakdownCard({ title, emptyMessage, items, year, month,
   }
 
   return (
-    <Card>
+    <Card className="select-none caret-transparent">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
       </CardHeader>
@@ -145,6 +145,7 @@ export function CategoryBreakdownCard({ title, emptyMessage, items, year, month,
                           <button
                             type="button"
                             aria-label={t("common.expand")}
+                            onMouseDown={(event) => event.preventDefault()}
                             onClick={() => setBreakdownItem(item)}
                             className="rounded-md p-0.5 text-text-muted hover:bg-surface-2 hover:text-text-primary"
                           >
@@ -156,6 +157,10 @@ export function CategoryBreakdownCard({ title, emptyMessage, items, year, month,
                         type="button"
                         disabled={!isClickable}
                         aria-pressed={isClickable ? isSelected : undefined}
+                        // Mouse clicks shouldn't leave focus on the row (which
+                        // can render a blinking text caret in caret-browsing
+                        // mode); keyboard activation still works normally.
+                        onMouseDown={(event) => event.preventDefault()}
                         onClick={() => toggleCategory(item)}
                         className={cn(
                           "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors",

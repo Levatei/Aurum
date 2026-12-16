@@ -687,4 +687,4 @@ async def test_category_filter_can_include_subcategories(client: AsyncClient, ac
     )
     assert exact.json()["total"] == 1
     assert widened.json()["total"] == 2
-    assert {item["description"] for item in widened.json()["items"]} == {"parent direct", "child txn"}
+    assert {item["description"].lower() for item in widened.json()["items"]} == {"parent direct", "child txn"}

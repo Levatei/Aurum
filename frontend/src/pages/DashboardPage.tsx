@@ -94,7 +94,10 @@ export function DashboardPage() {
             kind="income"
           />
         </div>
-        <RecentTransactionsCard year={year} month={month} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <RecentTransactionsCard year={year} month={month} kind="expense" />
+          <RecentTransactionsCard year={year} month={month} kind="income" />
+        </div>
       </div>
     </div>
   );
