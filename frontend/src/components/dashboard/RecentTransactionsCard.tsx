@@ -27,7 +27,7 @@ export function RecentTransactionsCard({ year, month, kind }: RecentTransactions
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <Link
-          to={`/transactions?year=${year}&month=${month}&type=${kind}`}
+          to={`/transactions/${kind}?year=${year}&month=${month}`}
           className="text-xs font-medium text-series-1 hover:underline"
         >
           {t("dashboard.allTransactionsLink")}

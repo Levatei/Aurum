@@ -196,7 +196,7 @@ export function CategoryBreakdownCard({ title, emptyMessage, items, year, month,
                     })}
                   </h4>
                   <Link
-                    to={`/transactions?year=${year}&month=${month}&category_id=${selectedItem.category_id}&type=${kind}`}
+                    to={`/transactions/${kind}?year=${year}&month=${month}&category_id=${selectedItem.category_id}`}
                     className="shrink-0 text-xs font-medium text-series-1 hover:underline"
                   >
                     {t("dashboard.allTransactionsLink")}
