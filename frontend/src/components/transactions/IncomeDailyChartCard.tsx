@@ -1,7 +1,7 @@
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { useDailyIncome } from "@/hooks/useDashboard";
-import { formatCurrency, getIntlLocale } from "@/lib/format";
+import { formatCurrency, formatTransactionDate } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 
 interface IncomeDailyChartCardProps {
@@ -14,10 +14,8 @@ interface ChartPoint {
   income: number;
 }
 
-function dayLabel(year: number, month: number, day: number): string {
-  return new Intl.DateTimeFormat(getIntlLocale(), { day: "numeric", month: "short" }).format(
-    new Date(year, month - 1, day)
-  );
+function dayIso(year: number, month: number, day: number): string {
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
 function ChartTooltip({
@@ -35,7 +33,7 @@ function ChartTooltip({
   const point = payload[0].payload;
   return (
     <div className="rounded-lg border border-border bg-surface-1 px-3 py-2 text-sm shadow-md">
-      <p className="text-text-muted">{dayLabel(year, month, point.day)}</p>
+      <p className="text-text-muted">{formatTransactionDate(dayIso(year, month, point.day))}</p>
       <p className="font-medium text-success">{formatCurrency(point.income)}</p>
     </div>
   );
@@ -46,10 +44,11 @@ function ChartTooltip({
  * plotted (including zero days) so the line stays continuous. */
 export function IncomeDailyChartCard({ year, month }: IncomeDailyChartCardProps) {
   const { t } = useTranslation();
-  const { data, isLoading } = useDailyIncome(year, month);
-  const chartData: ChartPoint[] = data?.points.map((point) => ({ day: point.day, income: Number(point.income) })) ?? [];
+  const { data, isLoading, isError } = useDailyIncome(year, month);
+  const chartData: ChartPoint[] =
+    data?.points.map((point) => ({ day: point.day, income: Number(point.income) })) ?? [];
   const lastDay = chartData.length > 0 ? chartData[chartData.length - 1].day : 31;
-  const ticks = Array.from(new Set([1, 5, 10, 15, 20, 25, lastDay])).filter((day) => day <= lastDay);
+  const ticks = Array.from(new Set([1, 5, 10, 15, 20, 25, lastDay]));
   const hasIncome = Number(data?.total_income ?? 0) > 0;
 
   return (
@@ -58,16 +57,20 @@ export function IncomeDailyChartCard({ year, month }: IncomeDailyChartCardProps)
         <div>
           <CardTitle>{t("transactions.dailyIncomeTitle")}</CardTitle>
           <p className="mt-1.5 text-2xl font-semibold tabular-nums text-success sm:text-[28px]">
-            {isLoading || !data ? "…" : formatCurrency(data.total_income)}
+            {isLoading ? "…" : isError || !data ? "—" : formatCurrency(data.total_income)}
           </p>
           <p className="mt-1 text-xs text-text-muted">{t("transactions.dailyIncomeCaption")}</p>
         </div>
       </CardHeader>
       <CardContent>
         <div className="h-56 w-full sm:h-64">
-          {isLoading || !data ? (
+          {isLoading ? (
             <div className="flex h-full items-center justify-center text-sm text-text-muted">
               {t("common.loading")}
+            </div>
+          ) : isError || !data ? (
+            <div className="flex h-full items-center justify-center px-4 text-center text-sm text-danger">
+              {t("transactions.dailyIncomeError")}
             </div>
           ) : !hasIncome ? (
             <div className="flex h-full items-center justify-center text-sm text-text-muted">
@@ -81,10 +84,11 @@ export function IncomeDailyChartCard({ year, month }: IncomeDailyChartCardProps)
                   type="number"
                   domain={[1, lastDay]}
                   ticks={ticks}
-                  tickFormatter={(day: number) => dayLabel(year, month, day)}
+                  tickFormatter={(day: number) => formatTransactionDate(dayIso(year, month, day))}
                   axisLine={false}
                   tickLine={false}
                   tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                  interval="preserveStartEnd"
                 />
                 <YAxis hide domain={[0, "auto"]} />
                 <Tooltip

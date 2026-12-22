@@ -243,3 +243,12 @@ async def test_daily_income_groups_by_day_and_fills_every_day_of_month(
     assert by_day[3] == Decimal("1250.50")
     assert by_day[17] == Decimal("500.00")
     assert by_day[28] == 0
+
+
+async def test_daily_income_returns_zeroed_days_when_month_has_no_income(client: AsyncClient):
+    resp = await client.get("/dashboard/income-daily", params={"year": 2026, "month": 4})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert money(body["total_income"]) == 0
+    assert len(body["points"]) == 30
+    assert all(money(point["income"]) == 0 for point in body["points"])

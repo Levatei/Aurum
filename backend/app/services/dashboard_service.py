@@ -103,24 +103,27 @@ async def get_daily_income(session: AsyncSession, year: int, month: int) -> Dail
     line is continuous instead of jumping between the days that happen to
     have activity."""
     start, end = _month_bounds(year, month)
+    day_expr = extract("day", Transaction.date)
     rows_stmt = (
-        select(
-            extract("day", Transaction.date).label("day"),
-            func.sum(Transaction.amount).label("amount"),
-        )
+        select(day_expr.label("day"), func.sum(Transaction.amount).label("amount"))
         .where(
             Transaction.type == TransactionType.INCOME,
             Transaction.date >= start,
             Transaction.date <= end,
         )
-        .group_by("day")
+        .group_by(day_expr)
     )
-    by_day = {int(day): amount for day, amount in (await session.execute(rows_stmt)).all()}
+    rows = (await session.execute(rows_stmt)).all()
+    by_day = {int(day): amount for day, amount in rows}
+
     last_day = calendar.monthrange(year, month)[1]
-    points = [DailyIncomePoint(day=day, income=by_day.get(day, Decimal("0"))) for day in range(1, last_day + 1)]
+    points = [
+        DailyIncomePoint(day=day, income=by_day.get(day, Decimal("0")))
+        for day in range(1, last_day + 1)
+    ]
     return DailyIncomeResponse(
         year=year,
         month=month,
-        total_income=sum((point.income for point in points), Decimal("0")),
+        total_income=sum(by_day.values(), Decimal("0")),
         points=points,
     )
