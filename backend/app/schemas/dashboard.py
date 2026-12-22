@@ -37,3 +37,15 @@ class DashboardSummary(BaseModel):
     transferred_out: Decimal
     spending_by_category: list[CategoryBreakdownItem]
     income_by_category: list[CategoryBreakdownItem]
+
+
+class DailyIncomePoint(BaseModel):
+    day: int
+    income: Decimal
+
+
+class DailyIncomeResponse(BaseModel):
+    year: int
+    month: int
+    total_income: Decimal
+    points: list[DailyIncomePoint]

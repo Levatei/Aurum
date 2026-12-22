@@ -22,6 +22,7 @@ function useInvalidateAfterTransactionChange() {
     queryClient.invalidateQueries({ queryKey: ["transactions-duplicate-check"] });
     queryClient.invalidateQueries({ queryKey: ["transaction-years"] });
     queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+    queryClient.invalidateQueries({ queryKey: ["daily-income"] });
     queryClient.invalidateQueries({ queryKey: ["net-worth-summary"] });
     queryClient.invalidateQueries({ queryKey: ["category-spending-report"] });
     queryClient.invalidateQueries({ queryKey: ["category-ranking"] });

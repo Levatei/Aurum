@@ -8,6 +8,7 @@ import { MonthSelector } from "@/components/layout/MonthSelector";
 import { YearSelector } from "@/components/layout/YearSelector";
 import { TransactionsTable } from "@/components/transactions/TransactionsTable";
 import { TransactionFormModal } from "@/components/transactions/TransactionFormModal";
+import { IncomeDailyChartCard } from "@/components/transactions/IncomeDailyChartCard";
 import { useTransactions, useDeleteTransaction, useTransactionYears } from "@/hooks/useTransactions";
 import { useCategories } from "@/hooks/useCategories";
 import { useTags } from "@/hooks/useTags";
@@ -181,6 +182,8 @@ export function TransactionsPage({ fixedType }: TransactionsPageProps = {}) {
           </Button>
         </div>
       </div>
+
+      {fixedType === "income" && <IncomeDailyChartCard year={year} month={month} />}
 
       <div className="relative">
         <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />

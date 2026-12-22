@@ -3,12 +3,18 @@ import calendar
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import extract, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.enums import TransactionType
 from app.models.transaction import Transaction
-from app.schemas.dashboard import CategoryBreakdownChildItem, CategoryBreakdownItem, DashboardSummary
+from app.schemas.dashboard import (
+    CategoryBreakdownChildItem,
+    CategoryBreakdownItem,
+    DailyIncomePoint,
+    DailyIncomeResponse,
+    DashboardSummary,
+)
 from app.services.category_rollup import rollup_spending_by_top_level_category
 
 # Categorical slots are capped at 8 (dataviz skill: a 9th series folds into "Other",
@@ -88,4 +94,33 @@ async def get_dashboard_summary(session: AsyncSession, year: int, month: int) ->
         transferred_out=transferred_out,
         spending_by_category=_build_breakdown(expense_rows, spent),
         income_by_category=_build_breakdown(income_rows, real_income),
+    )
+
+
+async def get_daily_income(session: AsyncSession, year: int, month: int) -> DailyIncomeResponse:
+    """Income per calendar day for one month — the Income page's line chart.
+    Every day of the month is present (zero on days with no income) so the
+    line is continuous instead of jumping between the days that happen to
+    have activity."""
+    start, end = _month_bounds(year, month)
+    rows_stmt = (
+        select(
+            extract("day", Transaction.date).label("day"),
+            func.sum(Transaction.amount).label("amount"),
+        )
+        .where(
+            Transaction.type == TransactionType.INCOME,
+            Transaction.date >= start,
+            Transaction.date <= end,
+        )
+        .group_by("day")
+    )
+    by_day = {int(day): amount for day, amount in (await session.execute(rows_stmt)).all()}
+    last_day = calendar.monthrange(year, month)[1]
+    points = [DailyIncomePoint(day=day, income=by_day.get(day, Decimal("0"))) for day in range(1, last_day + 1)]
+    return DailyIncomeResponse(
+        year=year,
+        month=month,
+        total_income=sum((point.income for point in points), Decimal("0")),
+        points=points,
     )
