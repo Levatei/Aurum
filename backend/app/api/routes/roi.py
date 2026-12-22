@@ -28,7 +28,7 @@ async def replace_roi_deposits(
     to keep in sync with reordering or deletion."""
     await session.execute(delete(RoiDeposit))
     session.add_all(
-        RoiDeposit(amount=item.amount, rate=item.rate, position=position)
+        RoiDeposit(name=item.name, amount=item.amount, rate=item.rate, position=position)
         for position, item in enumerate(payload.deposits)
     )
     await session.commit()

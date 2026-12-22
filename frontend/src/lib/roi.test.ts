@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  compoundRoiGrowth,
   compoundRoiValue,
   parseRoiDeposits,
   simpleRoiValue,
@@ -11,20 +12,20 @@ describe("parseRoiDeposits", () => {
   it("ignores half-filled and non-positive rows", () => {
     expect(
       parseRoiDeposits([
-        { id: 1, amount: "1000", rate: "12" },
-        { id: 2, amount: "", rate: "5" },
-        { id: 3, amount: "500", rate: "" },
-        { id: 4, amount: "0", rate: "10" },
-        { id: 5, amount: "100", rate: "-1" },
+        { id: 1, name: "  Основной  ", amount: "1000", rate: "12" },
+        { id: 2, name: "Пустой", amount: "", rate: "5" },
+        { id: 3, name: "Без ставки", amount: "500", rate: "" },
+        { id: 4, name: "Ноль", amount: "0", rate: "10" },
+        { id: 5, name: "Минус", amount: "100", rate: "-1" },
       ])
-    ).toEqual([{ amount: 1000, rate: 12 }]);
+    ).toEqual([{ name: "Основной", amount: 1000, rate: 12 }]);
   });
 });
 
 describe("ROI aggregation", () => {
   const deposits = [
-    { amount: 1000, rate: 12 },
-    { amount: 2000, rate: 6 },
+    { name: "Основной", amount: 1000, rate: 12 },
+    { name: "Накопительный", amount: 2000, rate: 6 },
   ];
 
   it("sums principal and weights the average rate by amount", () => {
@@ -37,6 +38,17 @@ describe("ROI aggregation", () => {
     const expected =
       1000 * Math.pow(1 + 12 / 100 / 12, 12) + 2000 * Math.pow(1 + 6 / 100 / 12, 12);
     expect(compoundRoiValue(deposits, 12)).toBeCloseTo(expected, 6);
+  });
+
+  it("exposes each account's own growth for the per-account chart", () => {
+    expect(compoundRoiGrowth(deposits[0], 12)).toBeCloseTo(
+      1000 * Math.pow(1 + 12 / 100 / 12, 12),
+      6
+    );
+    expect(compoundRoiGrowth(deposits[1], 12)).toBeCloseTo(
+      2000 * Math.pow(1 + 6 / 100 / 12, 12),
+      6
+    );
   });
 
   it("adds simple interest without reinvesting for the same period", () => {

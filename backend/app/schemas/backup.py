@@ -223,6 +223,9 @@ class RoiDepositBackup(BaseModel):
     amount: Decimal | None
     rate: Decimal | None
     position: int
+    # Defaulted so a backup exported before account names were saved still
+    # imports cleanly under the same format version.
+    name: str | None = None
 
 
 class BackupPayload(BaseModel):

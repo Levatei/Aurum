@@ -13,6 +13,7 @@ function toSaveItems(rows: RoiDepositRow[]): RoiDepositSaveItem[] {
     const amount = row.amount.trim() === "" ? null : Number(row.amount);
     const rate = row.rate.trim() === "" ? null : Number(row.rate);
     return {
+      name: row.name.trim() === "" ? null : row.name.trim(),
       amount: amount !== null && Number.isFinite(amount) ? String(amount) : null,
       rate: rate !== null && Number.isFinite(rate) ? String(rate) : null,
     };
@@ -20,9 +21,10 @@ function toSaveItems(rows: RoiDepositRow[]): RoiDepositSaveItem[] {
 }
 
 function fromApiRows(items: RoiDepositApiItem[]): RoiDepositRow[] {
-  if (items.length === 0) return [{ id: 1, amount: "", rate: "" }];
+  if (items.length === 0) return [{ id: 1, name: "", amount: "", rate: "" }];
   return items.map((item) => ({
     id: item.id,
+    name: item.name ?? "",
     amount: item.amount === null ? "" : trimTrailingZeros(item.amount),
     rate: item.rate === null ? "" : trimTrailingZeros(item.rate),
   }));
@@ -64,6 +66,7 @@ export function RoiPage() {
       ["roi-deposits"],
       deposits.map((_row, index) => ({
         id: saved?.[index]?.id ?? -(index + 1),
+        name: items[index].name,
         amount: items[index].amount,
         rate: items[index].rate,
       }))
@@ -91,13 +94,13 @@ export function RoiPage() {
     })();
   }, [deposits, queryClient, saved]);
 
-  function updateDeposit(id: number, field: "amount" | "rate", value: string) {
+  function updateDeposit(id: number, field: "name" | "amount" | "rate", value: string) {
     setDeposits((rows) => rows?.map((row) => (row.id === id ? { ...row, [field]: value } : row)) ?? rows);
   }
 
   function addDeposit() {
     const id = nextId.current++;
-    setDeposits((rows) => (rows ? [...rows, { id, amount: "", rate: "" }] : rows));
+    setDeposits((rows) => (rows ? [...rows, { id, name: "", amount: "", rate: "" }] : rows));
   }
 
   function removeDeposit(id: number) {

@@ -2,11 +2,13 @@ import { api } from "@/api/client";
 
 export interface RoiDepositApiItem {
   id: number;
+  name: string | null;
   amount: string | null;
   rate: string | null;
 }
 
 export interface RoiDepositSaveItem {
+  name: string | null;
   amount: string | null;
   rate: string | null;
 }

@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class RoiDepositItem(BaseModel):
+    name: str | None = Field(default=None, max_length=150)
     amount: Decimal | None = Field(default=None, ge=0)
     rate: Decimal | None = Field(default=None, ge=0)
 

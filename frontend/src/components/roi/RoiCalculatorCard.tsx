@@ -8,18 +8,17 @@ import type { RoiDepositRow } from "@/lib/roi";
 
 interface RoiCalculatorCardProps {
   deposits: RoiDepositRow[];
-  onDepositChange: (id: number, field: "amount" | "rate", value: string) => void;
+  onDepositChange: (id: number, field: "name" | "amount" | "rate", value: string) => void;
   onAddDeposit: () => void;
   onRemoveDeposit: (id: number) => void;
   totalAmount: number;
   weightedRate: number | null;
 }
 
-/** Multiple deposits, each with its own amount and annual interest rate.
- * Purely a scratchpad: not tied to any Asset, doesn't persist, doesn't read
- * anything else you've tracked in the app — the projection chart built from
- * these same numbers lives in RoiProjectionCard alongside this one on
- * RoiPage, and sums every deposit's own growth correctly. */
+/** Multiple deposits, each with its own account name, amount and annual
+ * interest rate. The name is a free-form label — the calculator isn't tied
+ * to an Asset — and the projection chart uses it to label one growth curve
+ * per account. */
 export function RoiCalculatorCard({
   deposits,
   onDepositChange,
@@ -37,7 +36,8 @@ export function RoiCalculatorCard({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.25rem] gap-2 px-0.5 text-xs font-medium text-text-secondary">
+          <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_2.25rem] gap-2 px-0.5 text-xs font-medium text-text-secondary sm:grid">
+            <span>{t("roi.calculator.accountLabel")}</span>
             <span>{t("roi.calculator.investmentLabel")}</span>
             <span>{t("roi.calculator.rateLabel")}</span>
             <span aria-hidden />
@@ -45,8 +45,17 @@ export function RoiCalculatorCard({
           {deposits.map((deposit, index) => (
             <div
               key={deposit.id}
-              className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.25rem] items-center gap-2"
+              className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.25rem] items-center gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_2.25rem]"
             >
+              <Input
+                type="text"
+                maxLength={150}
+                aria-label={t("roi.calculator.accountLabel")}
+                placeholder={index === 0 ? t("roi.calculator.accountPlaceholder") : ""}
+                value={deposit.name}
+                onChange={(event) => onDepositChange(deposit.id, "name", event.target.value)}
+                className="col-span-3 sm:col-span-1"
+              />
               <Input
                 type="number"
                 inputMode="decimal"
@@ -73,7 +82,7 @@ export function RoiCalculatorCard({
                 disabled={deposits.length === 1}
                 aria-label={t("roi.calculator.removeDeposit")}
                 title={t("roi.calculator.removeDeposit")}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-2 hover:text-danger disabled:cursor-not-allowed disabled:opacity-30"
+                className="col-start-3 row-start-2 flex h-9 w-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-2 hover:text-danger disabled:cursor-not-allowed disabled:opacity-30 sm:col-start-4 sm:row-start-1"
               >
                 <Trash2 size={16} />
               </button>
