@@ -28,9 +28,9 @@ The dashboard shows the selected month at a glance: real income, spending, net r
 
 ### 2. Income tracking with a per-day income chart
 
-The Income section keeps income entries separate from expenses. For the selected month, Aurum plots income by day as a bar chart and lists income transactions in the same view, making it easy to spot when money came in and which entries produced the total.
+The Income section keeps income entries separate from expenses. For the selected month, Aurum plots income by day as a chart and lists income transactions in the same view, making it easy to spot when money came in and which entries produced the total.
 
-![Aurum income page showing a daily income bar chart and income transaction list](docs/screenshots/income-daily-chart.png)
+![Aurum income page showing a daily income chart and income transaction list](docs/screenshots/income-daily-chart.png)
 *Income page with a per-day income chart above the income transaction list (synthetic demo data).*
 
 ### 3. Net worth timeline with asset allocation and risk context
